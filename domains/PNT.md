@@ -7,7 +7,7 @@ tags:
 - domain/PNT
 status: draft
 entry_count: 29
-open_questions: 3
+open_questions: 2
 generated:
   by: nkp/0.1
   at: '2026-12-18T12:42:32Z'
@@ -337,7 +337,6 @@ _None._
 
 ## Open questions for reviewers
 
-- **Q-PNT-0001**: Should the PNT proposed action scale with how far a port is over threshold (for example, add more than one 100G member for small LAGs), instead of always using ADD_100G_MEMBER? (about [[PNT#^PNT-ISS-0005|PNT-ISS-0005]])
 - **Q-PNT-0002**: Is the capacity column (200000/400000) in Mbps, and does it represent a LAG of 2x or 4x 100G members, given that rate is 100G on all rows? (about [[PNT#^PNT-DEF-0001|PNT-DEF-0001]], [[PNT#^PNT-ISS-0001|PNT-ISS-0001]], [[PNT#^PNT-FACT-0001|PNT-FACT-0001]], [[PNT#^PNT-FACT-0006|PNT-FACT-0006]], [[PNT#^PNT-ISS-0002|PNT-ISS-0002]])
 - **Q-PNT-0003**: What upgrade threshold applies to peer ports (80% peak utilisation?), and is PP-0003 already in an upgrade plan? (about [[PNT#^PNT-FACT-0003|PNT-FACT-0003]], [[PNT#^PNT-DEF-0002|PNT-DEF-0002]], [[PNT#^PNT-FACT-0007|PNT-FACT-0007]], [[PNT#^PNT-ISS-0003|PNT-ISS-0003]])
 

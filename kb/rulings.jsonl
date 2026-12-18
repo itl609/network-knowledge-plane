@@ -1,0 +1,1 @@
+{"created_at": "2026-12-18T15:05:06Z", "entry_ids": [], "id": "R-0001", "question_id": null, "scope": "CDN", "source": "@itl609 (PR #3)", "text": "In CDN monthly tables, the current month is a partial month-to-date value and must not be compared with full months."}

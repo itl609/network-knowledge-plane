@@ -7,7 +7,7 @@ tags:
 - domain/CDN
 status: draft
 entry_count: 29
-open_questions: 3
+open_questions: 0
 generated:
   by: nkp/0.1
   at: '2026-12-18T12:42:25Z'
@@ -334,9 +334,7 @@ _None._
 
 ## Open questions for reviewers
 
-- **Q-CDN-0001**: Please confirm CDN-FACT-0001: ifInErrors is a low, steady background of 0-3 per sample, about 265-299 in total per interface over 5 days. It is evenly spread across interfaces. It looks like baseline noise rather than an incident signal. (about [[CDN#^CDN-FACT-0001|CDN-FACT-0001]])
-- **Q-CDN-0002**: Is split_ratio the share of each ISP's CDN traffic served by that provider? If so, why do the ratios across providers and ISPs not sum to 1? (about [[CDN#^CDN-DEF-0001|CDN-DEF-0001]], [[CDN#^CDN-ISS-0001|CDN-ISS-0001]], [[CDN#^CDN-DEF-0006|CDN-DEF-0006]])
-- **Q-CDN-0003**: The table includes 2026-12-01, which is the current month. Is that value actual or forecast? (about [[CDN#^CDN-DEF-0001|CDN-DEF-0001]], [[CDN#^CDN-ISS-0001|CDN-ISS-0001]], [[CDN#^CDN-DEF-0006|CDN-DEF-0006]])
+_None._
 
 ## Change log
 

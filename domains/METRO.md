@@ -7,7 +7,7 @@ tags:
 - domain/METRO
 status: draft
 entry_count: 51
-open_questions: 15
+open_questions: 14
 generated:
   by: nkp/0.1
   at: '2026-12-18T12:42:25Z'
@@ -567,7 +567,6 @@ Only two of 140 Metro links have breached 80% peak utilisation: both are ma2.clb
 - **Q-METRO-0001**: Is this new or a duplicate of METRO-FACT-0005? 41 cablelinks forecast to exceed 100% utilisation (about [[METRO#^METRO-FACT-0012|METRO-FACT-0012]])
 - **Q-METRO-0002**: Is this new or a duplicate of METRO-DEF-0003? Definition of the cablelink utilisation weekly view (about [[METRO#^METRO-DEF-0010|METRO-DEF-0010]])
 - **Q-METRO-0003**: Is this new or a duplicate of METRO-REL-0001? BT switch to exchange to ma2 switch mapping (about [[METRO#^METRO-DEF-0011|METRO-DEF-0011]])
-- **Q-METRO-0004**: METRO-RULE-0005 and METRO-RULE-0001 disagree. Which one is correct? (about [[METRO#^METRO-RULE-0005|METRO-RULE-0005]], [[METRO#^METRO-RULE-0001|METRO-RULE-0001]])
 - **Q-METRO-0005**: Please confirm METRO-ISS-0002: The greylisted exchanges are BDBRA (Bradford), HMHAM (Hamilton), CWCRE (Crewe) and GLGLO (Gloucester). They have no stated reason, and the table does not define the rules for greylisting. Treat greylisting as an intermediate caution, but this is an inference. (about [[METRO#^METRO-ISS-0002|METRO-ISS-0002]])
 - **Q-METRO-0006**: Please confirm METRO-ISS-0005: The traffic column has no unit stated. Values range from about 712 to 9498, with a mean of about 2740. They are probably Mbps weekly peak or average, but this is unconfirmed. The catalogue describes the table only as a synthetic copy of the Sauron table. (about [[METRO#^METRO-ISS-0005|METRO-ISS-0005]])
 - **Q-METRO-0007**: Please confirm METRO-ISS-0006: The log shows the base scenario was explicitly written to the named table. For the high scenario, it only says it was written, with no target table. The destination of the high scenario is not confirmed by this log. (about [[METRO#^METRO-ISS-0006|METRO-ISS-0006]])

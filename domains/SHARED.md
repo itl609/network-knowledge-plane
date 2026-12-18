@@ -7,7 +7,7 @@ tags:
 - domain/SHARED
 status: draft
 entry_count: 65
-open_questions: 13
+open_questions: 12
 generated:
   by: nkp/0.1
   at: '2026-12-18T12:42:33Z'
@@ -694,7 +694,6 @@ _None._
 
 ## Open questions for reviewers
 
-- **Q-SHARED-0001**: Is this new or a duplicate of SHARED-FACT-0003? Run 412 is approved base scenario; use group_run_id_mapping (about [[SHARED#^SHARED-PRAC-0008|SHARED-PRAC-0008]])
 - **Q-SHARED-0002**: Is this new or a duplicate of PNT-REL-0001? Spark incident export lacks resolution and change linkage for almost all rows (about [[SHARED#^SHARED-ISS-0012|SHARED-ISS-0012]])
 - **Q-SHARED-0003**: Is this new or a duplicate of SHARED-PRAC-0003? DAG tasks are placeholder no-ops in this file (about [[SHARED#^SHARED-ISS-0014|SHARED-ISS-0014]])
 - **Q-SHARED-0004**: Is this new or a duplicate of SHARED-REL-0004? Sauron client does not paginate; large tables may be truncated (about [[SHARED#^SHARED-ISS-0015|SHARED-ISS-0015]])

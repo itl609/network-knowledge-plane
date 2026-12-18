@@ -7,7 +7,7 @@ tags:
 - domain/POP
 status: draft
 entry_count: 23
-open_questions: 2
+open_questions: 1
 generated:
   by: nkp/0.1
   at: '2026-12-18T12:42:32Z'
@@ -277,7 +277,6 @@ _None._
 
 ## Open questions for reviewers
 
-- **Q-POP-0001**: Is this new or a duplicate of POP-ISS-0002? UPG-POP-0039 Dorset request fits existing hardware (about [[POP#^POP-FACT-0003|POP-FACT-0003]])
 - **Q-POP-0002**: What session-utilisation threshold triggers a BNG licence or capacity upgrade in POP planning (e.g. 80%), and is an upgrade or rebalance already planned for bng1.thlon? (about [[POP#^POP-DEF-0001|POP-DEF-0001]], [[POP#^POP-FACT-0001|POP-FACT-0001]], [[POP#^POP-ISS-0003|POP-ISS-0003]], [[POP#^POP-REL-0003|POP-REL-0003]])
 
 ## Change log

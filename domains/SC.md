@@ -7,7 +7,7 @@ tags:
 - domain/SC
 status: draft
 entry_count: 38
-open_questions: 4
+open_questions: 3
 generated:
   by: nkp/0.1
   at: '2026-12-18T12:42:33Z'
@@ -429,7 +429,6 @@ _None._
 
 ## Open questions for reviewers
 
-- **Q-SC-0001**: Is this new or a duplicate of SC-ISS-0001? TG0457 migration reuses optics via Dorset virtual stock (about [[SC#^SC-REL-0002|SC-REL-0002]])
 - **Q-SC-0002**: Is this new or a duplicate of SC-ISS-0001? UPG-SUP-0057 need date conflicts with linked TG0457 date (about [[SC#^SC-ISS-0004|SC-ISS-0004]])
 - **Q-SC-0003**: Is this new or a duplicate of SHARED-FACT-0001? (about [[SC#^SC-FACT-0010|SC-FACT-0010]])
 - **Q-SC-0004**: SC-LINK-70 is described in Confluence as an augment trigger at 70% steady-state, and in code as an SRLG N-1 test with a 1.0 post-failure limit and a 0.70 steady-state limit. Are these two parts of the same rule, or two different rules sharing one ID? (about [[SC#^SC-RULE-0010|SC-RULE-0010]])
