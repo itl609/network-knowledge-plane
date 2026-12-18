@@ -10,7 +10,7 @@ entry_count: 29
 open_questions: 0
 generated:
   by: nkp/0.1
-  at: '2026-12-18T12:42:25Z'
+  at: '2026-12-18T16:10:20Z'
 sources:
 - resource: kb/CDN.jsonl
   title: Machine-readable entries
@@ -19,7 +19,7 @@ sources:
 # CDN · Content Delivery Network (caches, CDN aggregation, offload)
 
 > [!summary]
-> The CDN domain covers cache egress and origin spill sizing, SNMP link peak data for 28 aggregation LAGs across six cda0 nodes, and the USDP run 412 capacity forecast. Key rules set targets of 0.88 offload and 0.75 aggregation utilisation, treat offload below 0.65 as an anomaly, exclude those anomaly days from trend fitting, and prohibit summing peaks across Sauron splits. No link reached 75% peak between 2026-06-15 and 2026-12-13, with the hottest being cda0.thlon to sc0.thlon at 74.63%, but run 412 forecasts 19 of 28 LAGs breaching 75% between 2027-01 and 2029-12, starting with 400G cache-facing LAGs such as cda0.brbri Bundle-Ether62 in 2027-11. The proposed action AUGMENT_AGG_UPLINK is applied mechanically to all 254 breach rows and carries no sizing or costing. INC0874412 at BLLON was caused by an edge 4.18.0 eviction bug and resolved by rollback to 4.17.3 under CHG0331190; bundle-level SNMP status did not show the member link failure. Current risks and open items are that Kamara QoE data is synthetic and should not drive upgrades, provider/ISP split ratios are highly volatile, the anomaly filter appears to use cache hit ratio as a proxy for offload, and CDS has an open action to confirm whether CDN-to-SuperCore upgrades depend only on Fluent output. One entry, CDN-FACT-0004, has placeholder content and states no usable fact.
+> The CDN domain covers cache egress and origin spill sizing, CDN aggregation LAG capacity across six cda0 nodes (bllon, thlon, eqmnc, brbri, pledi, tcbir), and offload. The main rules are an offload target of 0.88, a 75% aggregation utilisation threshold, an offload anomaly floor of 0.65 that excludes affected days from trend fitting, and not summing peaks across Sauron CDN splits. No link reached 75% peak in the 2026-06-15 to 2026-12-13 window (the highest was cda0.thlon to sc0.thlon at 74.63%), but USDP run 412 forecasts 19 of 28 LAGs breaching 75% between 2027-01 and 2029-12, starting with 400G cache-facing LAGs, the earliest being cda0.brbri to cdn-cache-02.brbri in 2027-11. The proposed AUGMENT_AGG_UPLINK action is applied mechanically to every breach row and carries no sizing or costing. INC0874412 was caused by an edge release 4.18.0 eviction bug on cdn-cache-03.bllon and was resolved by rollback to 4.17.3 (CHG0331190) on 2026-11-23, and bundle-level SNMP status did not show the member link failure. Open risks are that the Kamara QoE data is synthetic and should not drive upgrades, that the ISP split ratios are volatile and do not sum to one, that cache hit ratio appears to be used as a proxy for offload in the anomaly filter, and that CDS has an open action to confirm whether CDN-to-SuperCore upgrades depend only on Fluent output. Entry CDN-FACT-0004 contains only placeholder text. All entries but one are still proposed.
 
 ## Key facts and relationships
 
@@ -27,8 +27,9 @@ sources:
 
 ifInErrors is a low, steady background of 0-3 per sample, about 265-299 in total per interface over 5 days. It is evenly spread across interfaces. It looks like baseline noise rather than an incident signal. ^CDN-FACT-0001
 
-- **Status:** proposed · **Confidence:** 0.40 · implicit
+- **Status:** approved · **Confidence:** 0.40 · implicit
 - **Tags:** #errors #baseline #team:NPA
+- **Verified by:** @itl609 (PR #3)
 - **Sources:**
     - Metrics (BigQuery): bllon_incident_window_5min_20261120_20261124.csv (`sample_pack/03_metrics/snmp/bllon_incident_window_5min_20261120_20261124.csv`) — “ifInErrors range 0..3, 4 distinct values; summed errors 265-299 per interface over 1440 samples”
 
@@ -336,6 +337,22 @@ _None._
 
 _None._
 
+## Answered questions
+
+- **Q-CDN-0001**: Please confirm CDN-FACT-0001: ifInErrors is a low, steady background of 0-3 per sample, about 265-299 in total per interface over 5 days. It is evenly spread across interfaces. It looks like baseline noise rather than an incident signal.
+    - **Answer** (@itl609 (PR #3)): Confirmed. ifInErrors at 0-3 per sample is baseline noise, not an incident signal.
+- **Q-CDN-0002**: Is split_ratio the share of each ISP's CDN traffic served by that provider? If so, why do the ratios across providers and ISPs not sum to 1?
+    - **Answer** (@itl609 (PR #3)): split_ratio is the share of an ISP's traffic for a content domain that is delivered by that CDN provider. It is normalised per ISP and domain, not across providers, so values do not sum to 1 across providers or ISPs. Never sum split ratios. (sample)
+- **Q-CDN-0003**: The table includes 2026-12-01, which is the current month. Is that value actual or forecast?
+    - **Answer** (@itl609 (PR #3)): The 2026-12-01 row is month-to-date actuals, not forecast. It is partial until the month closes, so exclude it from monthly trends. (sample)
+
+## Reviewer rulings
+
+Rules the agents follow in every run.
+
+- **R-0001**: In CDN monthly tables, the current month is a partial month-to-date value and must not be compared with full months. _(@itl609 (PR #3))_
+
 ## Change log
 
+- `run-20261218-1610`: updated 1
 - `run-20261218-1236`: added 29

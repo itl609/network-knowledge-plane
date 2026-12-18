@@ -6,11 +6,11 @@ domain: PNT
 tags:
 - domain/PNT
 status: draft
-entry_count: 29
-open_questions: 2
+entry_count: 32
+open_questions: 0
 generated:
   by: nkp/0.1
-  at: '2026-12-18T12:42:32Z'
+  at: '2026-12-18T16:10:43Z'
 sources:
 - resource: kb/PNT.jsonl
   title: Machine-readable entries
@@ -19,7 +19,7 @@ sources:
 # PNT · Peering and Transit (PNI, IXP, transit contracts)
 
 > [!summary]
-> The PNT domain covers pt0/pt1 peering and transit routers at THLON, BLLON and EQMNC, with 59 circuits: 44 PNIs, 12 IP Transit and 3 IXP ports. Three transit contracts (Telia, Lumen, Vodafone) total 500 Gbps commit, all end on 2028-03-31 with 6 months' notice, so notice is due by about 2027-09-30 (derived, not stated in the register); the nine settlement-free PNIs have no commit and 3 months' notice. Planning rules use a 70% peak-utilisation threshold that triggers ADD_100G_MEMBER, LAGs of 100G members capped at 8, and an 8-week lead time. The main current risk is Telia port PP-0003 on pt0.bllon, which peaked at 96.78% from 2026-11-21 after CDN offload loss pushed origin traffic onto transit (INC0874412); it was eased by an SR-TE re-steer to Lumen, its p95 of 360.04G far exceeds the 50G commit, and Commercial is reviewing the November overage. USDP run 412 forecasts 541 port-months across 41 peer ports breaching 70% from 2028-01, mostly marginally, and one PT-SC link breaching in 2029-12, while the repeated ADD_100G_MEMBER action may not clear breaches on small LAGs. Other open issues are IXP ports single-homed on pt0 routers, PNI ports passing 80% in November 2026, and capacity values that are 2x or 4x the nominal 100G rate with the unit unconfirmed; all entries are still at proposed status.
+> The PNT domain covers pt0/pt1 peering and transit routers at THLON, BLLON and EQMNC, with 59 circuits: 44 PNIs, 12 IP Transit and 3 IXP ports. The approved rules set a 70% peak-utilisation upgrade threshold (PNT-PORT-70, not 80%), and each trigger adds one 100G member, with the plan re-run weekly. Other proposed rules cap PNT LAGs at 8 x 100G members and set a maximum spill utilisation of 0.90 and an 8-week lead time. Three transit contracts (Telia, Lumen, Vodafone) total 500 Gbps commit and end on 2028-03-31, so notice must be served by about 2027-09-30, a date derived from the register rather than stated in it. The main current risk is Telia port PP-0003 at pt0.bllon, which peaked at 96.78% after INC0874412, where loss of CDN offload pushed traffic onto transit; it was relieved by an SR-TE re-steer to Lumen, is not yet in an upgrade plan (tracked under PF-2026-041 and NDSS-305), and has a November overage under Commercial review. Forecast run 412 shows 41 peer ports breaching 70% from 2028, mostly marginally, and the proposed ADD_100G_MEMBER action may not clear larger breaches. The three IXP ports are single-homed on pt0 routers. The capacity column is a LAG total in Mbps (2x or 4x the 100G member rate), and entry PNT-RULE-0001 describes a single 70% threshold with no contradiction to the approved rule.
 
 ## Key facts and relationships
 
@@ -207,6 +207,26 @@ With a 6-month notice period and a 2028-03-31 term end, notice to exit or renego
 - **Sources:**
     - Business files: pnt_contract_register.csv (`sample_pack/08_business_logic/commercial/pnt_contract_register.csv`) — “IP Transit notice_months 6, term_end 2028-03-31”
 
+### PNT-RULE-0005 · PNT-PORT-70 adds one 100G member per trigger
+
+Policy PNT-PORT-70 adds one 100G member per trigger, regardless of how far over threshold a port is. The plan is re-run weekly, so a port still above threshold after one member gets another in the next run. ^PNT-RULE-0005
+
+- **Status:** approved · **Confidence:** 0.95 · explicit
+- **Keys:** `PNT-PORT-70`
+- **Verified by:** @itl609 (PR #3)
+- **Sources:**
+    - reviewer: Answer to Q-PNT-0001 (`@itl609 (PR #3)`) — “No. Policy PNT-PORT-70 adds one 100G member per trigger. The plan is re-run weekly, so a port that is still above threshold after one member gets another in the next run.”
+
+### PNT-RULE-0006 · Peer port upgrade threshold is 70% peak utilisation (PNT-PORT-70)
+
+Peer ports trigger an upgrade at 70% peak utilisation (rule PNT-PORT-70, thresholds.yaml pnt.peer_port_util 0.70), not 80%. PP-0003 (Telia, pt0.bllon) is not yet in an upgrade plan; it is tracked under PF-2026-041 and NDSS-305 after INC0874412. ^PNT-RULE-0006
+
+- **Status:** approved · **Confidence:** 0.95 · explicit
+- **Keys:** `INC0874412`, `PF-2026-041`, `NDSS-305`, `PP-0003`, `pt0.bllon`, `PNT-PORT-70`
+- **Verified by:** @itl609 (PR #3)
+- **Sources:**
+    - reviewer: Answer to Q-PNT-0003 (`@itl609 (PR #3)`) — “Peer ports trigger at 70% peak utilisation (PNT-PORT-70, thresholds.yaml pnt.peer_port_util 0.70), not 80%. PP-0003 (Telia, pt0.bllon) is not yet in an upgrade plan. It is tracked under PF-2026-041 and NDSS-305 after IN…”
+
 ## Work practices and procedures
 
 ### PNT-PRAC-0001 · Mitigation: SR-TE re-steer of origin traffic from Telia to Lumen
@@ -254,6 +274,15 @@ The P&T domain covers pt0/pt1 peering and transit routers at THLON, BLLON and EQ
 - **Tags:** #scope
 - **Sources:**
     - [Confluence: BB-DOC-PNT Peering and Transit Domain Overview](https://sky-group.atlassian.net.example-test/wiki/spaces/GNDSAS/pages/163031676/BB-DOC-PNT+Peering+and+Transit+Domain+Overview) — “P&T covers peering/transit routers pt0/pt1 at THLON, BLLON, EQMNC; PNIs (Google, Netflix, Meta, Amazon, Akamai, Microsoft, Apple, BT, Cloudflare), IXPs (LINX LON1, LINX MAN) and IP transit (Telia Carrier AS1299, Lumen A…”
+
+### PNT-DEF-0004 · PNT capacity is LAG total in Mbps; rate is per member
+
+Capacity is in Mbps: 200000 is a 2x100G LAG and 400000 is a 4x100G LAG. The rate column is the speed of each member. ^PNT-DEF-0004
+
+- **Status:** approved · **Confidence:** 0.95 · explicit
+- **Verified by:** @itl609 (PR #3)
+- **Sources:**
+    - reviewer: Answer to Q-PNT-0002 (`@itl609 (PR #3)`) — “Yes. Capacity is in Mbps: 200000 is a 2x100G LAG and 400000 is a 4x100G LAG. rate is the speed of each member.”
 
 ## Incidents and lessons
 
@@ -337,9 +366,18 @@ _None._
 
 ## Open questions for reviewers
 
-- **Q-PNT-0002**: Is the capacity column (200000/400000) in Mbps, and does it represent a LAG of 2x or 4x 100G members, given that rate is 100G on all rows? (about [[PNT#^PNT-DEF-0001|PNT-DEF-0001]], [[PNT#^PNT-ISS-0001|PNT-ISS-0001]], [[PNT#^PNT-FACT-0001|PNT-FACT-0001]], [[PNT#^PNT-FACT-0006|PNT-FACT-0006]], [[PNT#^PNT-ISS-0002|PNT-ISS-0002]])
-- **Q-PNT-0003**: What upgrade threshold applies to peer ports (80% peak utilisation?), and is PP-0003 already in an upgrade plan? (about [[PNT#^PNT-FACT-0003|PNT-FACT-0003]], [[PNT#^PNT-DEF-0002|PNT-DEF-0002]], [[PNT#^PNT-FACT-0007|PNT-FACT-0007]], [[PNT#^PNT-ISS-0003|PNT-ISS-0003]])
+_None._
+
+## Answered questions
+
+- **Q-PNT-0001**: Should the PNT proposed action scale with how far a port is over threshold (for example, add more than one 100G member for small LAGs), instead of always using ADD_100G_MEMBER?
+    - **Answer** (@itl609 (PR #3)): No. Policy PNT-PORT-70 adds one 100G member per trigger. The plan is re-run weekly, so a port that is still above threshold after one member gets another in the next run. → [[PNT#^PNT-RULE-0005|PNT-RULE-0005]]
+- **Q-PNT-0002**: Is the capacity column (200000/400000) in Mbps, and does it represent a LAG of 2x or 4x 100G members, given that rate is 100G on all rows?
+    - **Answer** (@itl609 (PR #3)): Yes. Capacity is in Mbps: 200000 is a 2x100G LAG and 400000 is a 4x100G LAG. rate is the speed of each member. → [[PNT#^PNT-DEF-0004|PNT-DEF-0004]]
+- **Q-PNT-0003**: What upgrade threshold applies to peer ports (80% peak utilisation?), and is PP-0003 already in an upgrade plan?
+    - **Answer** (@itl609 (PR #3)): Peer ports trigger at 70% peak utilisation (PNT-PORT-70, thresholds.yaml pnt.peer_port_util 0.70), not 80%. PP-0003 (Telia, pt0.bllon) is not yet in an upgrade plan. It is tracked under PF-2026-041 and NDSS-305 after INC0874412. → [[PNT#^PNT-RULE-0006|PNT-RULE-0006]]
 
 ## Change log
 
+- `run-20261218-1610`: added 3
 - `run-20261218-1236`: added 29

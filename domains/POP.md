@@ -6,11 +6,11 @@ domain: POP
 tags:
 - domain/POP
 status: draft
-entry_count: 23
-open_questions: 1
+entry_count: 24
+open_questions: 0
 generated:
   by: nkp/0.1
-  at: '2026-12-18T12:42:32Z'
+  at: '2026-12-18T16:10:43Z'
 sources:
 - resource: kb/POP.jsonl
   title: Machine-readable entries
@@ -19,7 +19,7 @@ sources:
 # POP · Point of Presence (TA, BNG, PR, AR at PoP sites)
 
 > [!summary]
-> The POP domain covers TA switches, BNGs, PoP routers and the wholesale aggregation router at 8 UK PoPs, with link capacity tracked from daily SNMP peaks and BNG capacity from daily session utilisation against a flat 64,000 licence. The main planning rules are a 75% peak utilisation trigger for adding one 400G LAG member, an 85% forecast BNG session utilisation trigger for ADD_BNG_OR_LICENCE, N-1 post-failure utilisation of no more than 100%, and a 16-week lead time. POP planning runs weekly after Metro GEA planning, aggregates Metro demand to TA uplinks, then runs date, session and N-1 checks. The current risks are concentrated at THLON: bng1.thlon averages 89.2% and peaked at 93.45% of its licence, is forecast at 88.35% in January 2027 (UPG-POP-0102), and breached 95% on 2026-11-22; the pr0.thlon to ta0.thlon LAG is forecast at 87.6% (UPG-POP-0039). UPG-POP-0039 is flagged LATE because the need date of 2026-10-01 has passed while CHG0331455 and TG0461 are dated 2027-04-12, and the N-1 test for ta1.thlon->pr1.thlon fails at 1.31 utilisation. The entries leave open whether the failing THLON N-1 test shows a real resilience gap or a test defect, and rebalancing the THLON BNG pair (60.2% against 89.2%) is noted as a way to defer an upgrade; all entries are currently proposed.
+> The POP domain covers TA switches, BNGs, PoP routers and the wholesale aggregation router at 8 UK PoPs, and its weekly planning runs after Metro GEA planning. The main rules are a 75% peak utilisation trigger that adds one 400G LAG member, an 85% BNG session utilisation trigger (against a flat 64,000 licence) that leads to adding a BNG or licence, and an N-1 rule that post-failure utilisation must not exceed 100%. The current risks are concentrated at THLON: bng1.thlon averages 89.2% session utilisation, peaked at 98.3% on 2026-11-22, and is forecast at 88.35% in 2027-01 under UPG-POP-0102, while bng0.thlon averages 60.2%. The N-1 test for ta1.thlon->pr1.thlon fails at 1.31 utilisation against a 1.0 limit, and UPG-POP-0039 (pr0.thlon to ta0.thlon, forecast 87.6%) is flagged LATE because its 2026-10-01 need date is past while CHG0331455 and TG0461 are dated 2027-04-12. One item is unresolved: the failing THLON N-1 test could indicate either a real resilience gap or a defect in the test. CPU and PPPoE failures do not track session load, so the session licence is the binding constraint on BNGs, and most entries in this domain are still at proposed status.
 
 ## Key facts and relationships
 
@@ -156,6 +156,16 @@ The Dorset planning rules set the TA (PoP aggregation) LAG member rate to 400G. 
 - **Sources:**
     - GitHub (company repos): templates.json (`sample_pack/07_repos/dorset/templates.json`) — “"TA": {"lag_member_rate": "400G"}”
 
+### POP-RULE-0007 · BNG session utilisation upgrade threshold is 85%; bng1.thlon planned under UPG-POP-0102
+
+A BNG session licence upgrade is triggered at 85% session utilisation of the licence (thresholds.yaml pop.bng_session_util 0.85). bng1.thlon is already planned under UPG-POP-0102 in run 412, with a forecast of 88.35% in 2027-01; it peaked at 98% on 2026-11-22. ^POP-RULE-0007
+
+- **Status:** approved · **Confidence:** 0.95 · explicit
+- **Keys:** `UPG-POP-0102`, `bng1.thlon`
+- **Verified by:** @itl609 (PR #3)
+- **Sources:**
+    - reviewer: Answer to Q-POP-0002 (`@itl609 (PR #3)`) — “85% of the session licence (thresholds.yaml pop.bng_session_util 0.85). bng1.thlon is already planned under UPG-POP-0102 in run 412 (88.35% forecast in 2027-01; it peaked at 98% on 2026-11-22).”
+
 ## Work practices and procedures
 
 ### POP-PRAC-0001 · POP planning aggregates Metro demand to TA uplinks, then runs checks
@@ -277,8 +287,16 @@ _None._
 
 ## Open questions for reviewers
 
-- **Q-POP-0002**: What session-utilisation threshold triggers a BNG licence or capacity upgrade in POP planning (e.g. 80%), and is an upgrade or rebalance already planned for bng1.thlon? (about [[POP#^POP-DEF-0001|POP-DEF-0001]], [[POP#^POP-FACT-0001|POP-FACT-0001]], [[POP#^POP-ISS-0003|POP-ISS-0003]], [[POP#^POP-REL-0003|POP-REL-0003]])
+_None._
+
+## Answered questions
+
+- **Q-POP-0001**: Is this new or a duplicate of POP-ISS-0002? UPG-POP-0039 Dorset request fits existing hardware
+    - **Answer** (@itl609 (PR #3)): New, not a duplicate. POP-ISS-0002 is about UPG-POP-0039 being late (needed in service 2026-10-01, TG0461 dated 2027-04-12). POP-FACT-0003 records that Dorset fits the request on existing hardware. Keep both.
+- **Q-POP-0002**: What session-utilisation threshold triggers a BNG licence or capacity upgrade in POP planning (e.g. 80%), and is an upgrade or rebalance already planned for bng1.thlon?
+    - **Answer** (@itl609 (PR #3)): 85% of the session licence (thresholds.yaml pop.bng_session_util 0.85). bng1.thlon is already planned under UPG-POP-0102 in run 412 (88.35% forecast in 2027-01; it peaked at 98% on 2026-11-22). → [[POP#^POP-RULE-0007|POP-RULE-0007]]
 
 ## Change log
 
+- `run-20261218-1610`: added 1
 - `run-20261218-1236`: added 23

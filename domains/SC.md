@@ -6,11 +6,11 @@ domain: SC
 tags:
 - domain/SC
 status: draft
-entry_count: 38
-open_questions: 3
+entry_count: 37
+open_questions: 0
 generated:
   by: nkp/0.1
-  at: '2026-12-18T12:42:33Z'
+  at: '2026-12-18T16:10:43Z'
 sources:
 - resource: kb/SC.jsonl
   title: Machine-readable entries
@@ -19,7 +19,7 @@ sources:
 # SC · SuperCore (national backbone, core refresh)
 
 > [!summary]
-> SuperCore is the national IP/MPLS backbone, built as two planes (sc0 and sc1) at THLON, BLLON, EQMNC and TCBIR, with provider router uplinks. Planning uses a 0.70 steady-state utilisation threshold (SC-LINK-70), which triggers an AUGMENT_LAG_+2x400G action, together with SRLG N-1 testing that caps post-failure utilisation at 1.0 and a 26-week lead time, the longest of any domain. In USDP run 412, 19 of 32 LAGs breach 70% between 2027-01 and 2029-12, and the breaches are staggered by first-breach month. The most urgent link is sc0.eqmnc to sc0.thlon (4800 Gbps), which has the highest observed peak at about 78%, is the only link at or above 70%, and is forecast to breach from 2027-02 with a peak of 100.18%. Contradiction under review: upgrade UPG-SUP-0057 on that link is needed by 2027-02, but its linked trigger TG0457 and refresh wave 1 change CHG0331602 (a draft, high-risk change) are dated 2027-12-06, and NDSS-304 is considering bringing TG0457 forward or an interim augment. Other current risks are that sc0.thlon has no free QDD-400G ports and would need a new line card, that the Fluent adapter hard-codes the run 412 scenario table, and that a fix for a recovery function regression is on a local branch and unreleased. Mobile and wholesale traffic is modelled only in scenario SC-412-03 until BA-011 is approved.
+> SuperCore is the national IP/MPLS backbone, built as two planes (sc0 and sc1) across THLON, BLLON, EQMNC and TCBIR, with PR, CDN and PT attachments and 400G-member LAGs of 1.6T to 4.8T. The main planning rules are SC-LINK-70, which adds 2x400G to a LAG at 70% steady-state utilisation, and SC-SRLG-N1, which requires post-failure utilisation of at most 1.0 and triggers an augment or re-route; the two are approved as separate entries even though the code checks them in one function. Planning uses a 26-week lead time, the longest of any domain. The most urgent risk is sc0.eqmnc to sc0.thlon (4800G), the hottest link at a 77.74% maximum peak, forecast to breach from 2027-02 and reach 100.18%; 19 of 32 LAGs breach 70% by 2029 in run 412, with breaches staggered by month. A timing conflict is open: UPG-SUP-0057 is needed by 2027-02 but its linked trigger TG0457 and refresh wave 1 change CHG0331602 (draft, high risk) are dated 2027-12-06, and NDSS-304 is considering bringing TG0457 forward or an interim augment. Related issues include no free QDD-400G ports on sc0.thlon slot 0/3, an unreleased recovery fix, and a hard-coded scenario table for run 412; adding mobile and wholesale traffic remains proposed under BA-011 and is modelled only in scenario SC-412-03.
 
 ## Key facts and relationships
 
@@ -118,14 +118,6 @@ CHG0331602 is a Draft, High-risk Normal change planned for 2027-12-06 to 2027-12
 - **Tags:** #change #refresh #high-risk
 - **Sources:**
     - ITSM (Spark): spark_changes_export.csv (`sample_pack/04_logs/itsm/spark_changes_export.csv`) — “CHG0331602,Normal,Draft,2027-12-06 00:00:00,2027-12-07 05:00:00,sc2.thlon,SuperCore refresh wave 1 - commission sc2.thlon, migrate sc0.thlon links,High,TG0457”
-
-### SC-FACT-0010 · 
-
- ^SC-FACT-0010
-
-- **Status:** proposed · **Confidence:** 0.00 · explicit
-- **Sources:**
-    - Planning models: dorset_output_run412.csv (`sample_pack/05_models/dorset/dorset_output_run412.csv`)
 
 ### SC-FACT-0011 · Most urgent SuperCore LAG: eqmnc-thlon Bundle-Ether94 breaches from Feb 2027
 
@@ -301,6 +293,15 @@ SuperCore N-1 SRLG testing fails each SRLG in turn. Post-failure utilisation mus
 - **Sources:**
     - GitHub (company repos): fluent_adapter.py (`sample_pack/07_repos/usdp/usdp/domains/supercore/fluent_adapter.py`) — “Fail each SRLG; post-failure util <= 1.0 and steady-state <= 0.70 (SC-LINK-70).”
 
+### SC-RULE-0011 · SC-LINK-70 and SC-SRLG-N1 are two separate rules
+
+SC-LINK-70 is the steady-state LAG utilisation rule: utilisation of 70% or more triggers action AUGMENT_LAG_+2x400G. SC-SRLG-N1 is a separate rule: post-SRLG-failure utilisation above 100% (limit 1.0) triggers augment or re-route. The code checks both in one function, but they must be kept as separate entries. ^SC-RULE-0011
+
+- **Status:** approved · **Confidence:** 0.95 · explicit
+- **Verified by:** @itl609 (PR #3)
+- **Sources:**
+    - reviewer: Answer to Q-SC-0004 (`@itl609 (PR #3)`) — “They are two different rules. SC-LINK-70 is steady-state LAG utilisation of 70% or more, and the action is AUGMENT_LAG_+2x400G. SC-SRLG-N1 is post-SRLG-failure utilisation above 100% (limit 1.0), and the action is augme…”
+
 ## Work practices and procedures
 
 ### SC-PRAC-0001 · Planned SuperCore devices excluded from base topology until trigger TG
@@ -394,16 +395,6 @@ Upgrade UPG-SUP-0057 on the SuperCore link sc0.eqmnc-sc0.thlon is needed by 2027
 - **Sources:**
     - Logs: usdp_uk_weekly__supercore_planning__2026-11-30.log (`sample_pack/04_logs/composer_usdp/usdp_uk_weekly__supercore_planning__2026-11-30.log`) — “UPG-SUP-0057 sc0.eqmnc-sc0.thlon needed 2027-02 but linked TG0457 date 2027-12-06”
 
-### SC-ISS-0004 · UPG-SUP-0057 need date conflicts with linked TG0457 date
-
-UPG-SUP-0057 (+800G sc0.thlon to sc0.eqmnc) is needed on 2027-02-01. The SuperCore planning log shows it linked to TG0457, which is dated 2027-12-06. The dates differ by about 10 months. Dorset DR-0001 uses the 2027-02-01 date and flags NEEDS_LINE_CARD, because sc0.thlon slot 0/5 needs a new 88-LC1-36EH line card. ^SC-ISS-0004
-
-- **Status:** proposed · **Confidence:** 0.75 · implicit
-- **Keys:** `UPG-SUP-0057`, `DR-0001`, `TG0457`, `sc0.thlon`, `sc0.eqmnc`
-- **Tags:** #date-conflict #line-card
-- **Sources:**
-    - Planning models: dorset_input_run412.csv (`sample_pack/05_models/dorset/dorset_input_run412.csv`) — “WARNING - UPG-SUP-0057 sc0.eqmnc-sc0.thlon needed 2027-02 but linked TG0457 date 2027-12-06”
-
 ### SC-ISS-0005 · Recovery function regression fixed on local branch, unreleased
 
 The recovery function in the uSDP/Dorset tooling had regressed. A fix exists on a local branch and has not yet been released. ^SC-ISS-0005
@@ -429,10 +420,27 @@ _None._
 
 ## Open questions for reviewers
 
-- **Q-SC-0002**: Is this new or a duplicate of SC-ISS-0001? UPG-SUP-0057 need date conflicts with linked TG0457 date (about [[SC#^SC-ISS-0004|SC-ISS-0004]])
-- **Q-SC-0003**: Is this new or a duplicate of SHARED-FACT-0001? (about [[SC#^SC-FACT-0010|SC-FACT-0010]])
-- **Q-SC-0004**: SC-LINK-70 is described in Confluence as an augment trigger at 70% steady-state, and in code as an SRLG N-1 test with a 1.0 post-failure limit and a 0.70 steady-state limit. Are these two parts of the same rule, or two different rules sharing one ID? (about [[SC#^SC-RULE-0010|SC-RULE-0010]])
+_None._
+
+## Answered questions
+
+- **Q-SC-0001**: Is this new or a duplicate of SC-ISS-0001? TG0457 migration reuses optics via Dorset virtual stock
+    - **Answer** (@itl609 (PR #3)): New. SC-REL-0002 (TG0457 migration reuses 12 optics through Dorset virtual stock) is a separate fact from the need-date issue in SC-ISS-0001. Keep it.
+- **Q-SC-0002**: Is this new or a duplicate of SC-ISS-0001? UPG-SUP-0057 need date conflicts with linked TG0457 date
+    - **Answer** (@itl609 (PR #3)): Duplicate. The UPG-SUP-0057 need date (2027-02) versus TG0457 (2027-12-06) is already SC-ISS-0001.
+- **Q-SC-0003**: Is this new or a duplicate of SHARED-FACT-0001?
+    - **Answer** (@itl609 (PR #3)): Duplicate of SHARED-FACT-0001.
+- **Q-SC-0004**: SC-LINK-70 is described in Confluence as an augment trigger at 70% steady-state, and in code as an SRLG N-1 test with a 1.0 post-failure limit and a 0.70 steady-state limit. Are these two parts of the same rule, or two different rules sharing one ID?
+    - **Answer** (@itl609 (PR #3)): They are two different rules. SC-LINK-70 is steady-state LAG utilisation of 70% or more, and the action is AUGMENT_LAG_+2x400G. SC-SRLG-N1 is post-SRLG-failure utilisation above 100% (limit 1.0), and the action is augment or re-route. The code checks both in one function, but they must be separate entries. → [[SC#^SC-RULE-0011|SC-RULE-0011]]
+
+## Rejected by reviewers
+
+Kept so the agents do not propose them again.
+
+- ~~SC-FACT-0010 · ~~ (rejected by @itl609 (PR #3))
+- ~~SC-ISS-0004 · UPG-SUP-0057 need date conflicts with linked TG0457 date~~ (rejected by @itl609 (PR #3))
 
 ## Change log
 
+- `run-20261218-1610`: added 1, updated 2
 - `run-20261218-1236`: added 38

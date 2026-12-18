@@ -7,15 +7,15 @@ Knowledge extracted by the scheduled agent loop and reviewed through pull reques
 
 | Domain | Scope | Entries | Approved | Disputed | Open questions |
 | --- | --- | --- | --- | --- | --- |
-| [[METRO]] | Metro (access GEA, backhaul, metro aggregation) | 51 | 0 | 2 | 14 |
-| [[CDN]] | Content Delivery Network (caches, CDN aggregation, offload) | 29 | 0 | 0 | 0 |
-| [[SC]] | SuperCore (national backbone, core refresh) | 38 | 0 | 0 | 3 |
-| [[POP]] | Point of Presence (TA, BNG, PR, AR at PoP sites) | 23 | 0 | 0 | 1 |
-| [[PNT]] | Peering and Transit (PNI, IXP, transit contracts) | 29 | 0 | 0 | 2 |
+| [[METRO]] | Metro (access GEA, backhaul, metro aggregation) | 57 | 9 | 2 | 0 |
+| [[CDN]] | Content Delivery Network (caches, CDN aggregation, offload) | 29 | 1 | 0 | 0 |
+| [[SC]] | SuperCore (national backbone, core refresh) | 37 | 1 | 0 | 0 |
+| [[POP]] | Point of Presence (TA, BNG, PR, AR at PoP sites) | 24 | 1 | 0 | 0 |
+| [[PNT]] | Peering and Transit (PNI, IXP, transit contracts) | 32 | 3 | 0 | 0 |
 | [[MOBILE]] | Mobile (mobile network; joining NDSS, may have no data yet) | 2 | 0 | 0 | 0 |
-| [[SHARED]] | Shared (applies to all domains) | 65 | 0 | 0 | 12 |
+| [[SHARED]] | Shared (applies to all domains) | 63 | 1 | 0 | 0 |
 
-Open questions across all domains: **32**. Answer them in the open pull request.
+Open questions across all domains: **0**. Answer them in the open pull request.
 
 - [[log]]: what each run changed
 - [[sources]]: source systems the agents read

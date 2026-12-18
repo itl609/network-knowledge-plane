@@ -6,11 +6,11 @@ domain: METRO
 tags:
 - domain/METRO
 status: draft
-entry_count: 51
-open_questions: 14
+entry_count: 57
+open_questions: 0
 generated:
   by: nkp/0.1
-  at: '2026-12-18T12:42:25Z'
+  at: '2026-12-18T16:10:38Z'
 sources:
 - resource: kb/METRO.jsonl
   title: Machine-readable entries
@@ -19,7 +19,7 @@ sources:
 # METRO · Metro (access GEA, backhaul, metro aggregation)
 
 > [!summary]
-> Metro covers Openreach GEA access cablelinks (318 links across 60 exchanges, at 10G, 20G or 40G), MA switches in exchanges, and MA-to-TA backhaul into 8 PoP-rooted graphs, with each MA dual-homed to ta0 and ta1. The main planning rule flags a cablelink for upgrade in its first forecast week at or above a utilisation threshold, with required_by set about 12 weeks before the trigger week. Rule METRO-RULE-0001 (70%) and METRO-RULE-0005 (80%) are both marked disputed. Decision METRO-DEC-0001 raised the threshold to 0.80 on 2026-09-10 and the code has used 0.80 since 2026-09, but the Confluence page BB-DOC-MET still says 70% and NDSS-302 tracks aligning it, so 80% is treated as operative. Run 412 proposes 71 upgrades under the 80% rule, 66 of them 10G to 20G and 5 added cablelinks, with the earliest trigger on 2027-06-14 at GEA-CL-CLBER-003 and 41 links forecast to exceed 100% utilisation. Current risks are concentrated at CLBER, where both ma2.clber uplinks to the thlon TAs are above 80% peak utilisation, and CLBER also receives most customer migrations and a +9% uplift from BA-007 in 2027-03. Other open issues are the hardcoded _run_id 412 in the dashboard, the need to use the approved run via group_run_id_mapping, the undocumented unit of the weekly actuals, and unreliable location data.
+> Metro covers Openreach GEA access cablelinks, MA switches in exchanges and MA-to-TA backhaul into the parent PoP, with each MA dual-homed to ta0 and ta1 at a single PoP across 8 PoP-rooted graphs and 60 exchanges. Approved rules say a GEA cablelink is upgraded by a 10G to 20G upgrade if it is 10G, or by an added cablelink if it is already 20G or more, and that pending migrations are added to the target cablelink before evaluation. Run 412 (BP27_BASE_v3) is the approved base run and earlier runs 401, 409 and 410 are superseded, but the upgrade rows are proposals only. The upgrade trigger is disputed: rule MET-GEA-UTIL-80 and decision METRO-DEC-0001 (not yet approved) use 80%, while METRO-RULE-0001 still states 70% with a 12-week lead time, and the Confluence page BB-DOC-MET is out of date (NDSS-302 tracks the fix). Run 412 flags 71 cablelinks at 80% (66 upgrades, 5 added links), and 41 are forecast to exceed 100% utilisation from 2027-12-20, with breaches concentrated at CLBER. Current risks are the two ma2.clber uplinks to thlon that are above 80% peak utilisation, the four blacklisted exchanges (LHHAC, MSSTO, SOSOL, YKYOR) with space or power constraints, and open data issues such as the missing DCIM site for ma2.gfgui, unreliable location data and the dashboard pinned to run 412.
 
 ## Key facts and relationships
 
@@ -165,6 +165,44 @@ The weekly UK Metro forecast applies business assumptions register rev 14. BA-00
 - **Sources:**
     - Logs: usdp_uk_weekly__uchronia_forecast__2026-11-30.log (`sample_pack/04_logs/composer_usdp/usdp_uk_weekly__uchronia_forecast__2026-11-30.log`) — “Business assumptions register rev 14 applied (BA-007 Gigafast+ uplift CLBER cluster +9% from 2027-03)”
 
+### METRO-FACT-0015 · graph_ids is single-PoP; dual-homing is within the PoP
+
+In the Metro topology vertex table, graph_ids always holds a single PoP per vertex. Dual-homing happens inside that PoP: each MA (e.g. ma2.clber) connects to both ta0 and ta1 at its parent PoP, never to two different PoPs. ^METRO-FACT-0015
+
+- **Status:** approved · **Confidence:** 0.95 · explicit
+- **Keys:** `ma2.clber`
+- **Verified by:** @itl609 (PR #3)
+- **Sources:**
+    - reviewer: Answer to Q-METRO-0008 (`@itl609 (PR #3)`) — “graph_ids is always one PoP per vertex. Dual-homing happens inside that PoP: each MA (e.g. ma2.clber) connects to both ta0 and ta1 at its parent PoP, never to two different PoPs.”
+
+### METRO-FACT-0016 · Run 412 is the approved Metro base run
+
+Run 412 (BP27_BASE_v3, created 2026-11-30) is the approved base run in group_run_id_mapping. Runs 401, 409 and 410 are superseded. ^METRO-FACT-0016
+
+- **Status:** approved · **Confidence:** 0.95 · explicit
+- **Verified by:** @itl609 (PR #3)
+- **Sources:**
+    - reviewer: Answer to Q-METRO-0011 (`@itl609 (PR #3)`) — “Yes. Run 412 (BP27_BASE_v3, created 2026-11-30) is the approved base run in group_run_id_mapping. Runs 401, 409 and 410 are superseded.”
+
+### METRO-FACT-0017 · 80% trigger covers all breaching links including the 41 above 100%
+
+80% is the Metro GEA upgrade trigger (MET-GEA-UTIL-80). Every cablelink that crosses 80% has a row in uk_metro_forecast_gea_cablelink_upgrade at its first breach week, so the 41 links forecast above 100% are all covered by proposed upgrades. ^METRO-FACT-0017
+
+- **Status:** approved · **Confidence:** 0.95 · explicit
+- **Keys:** `MET-GEA-UTIL-80`
+- **Verified by:** @itl609 (PR #3)
+- **Sources:**
+    - reviewer: Answer to Q-METRO-0013 (`@itl609 (PR #3)`) — “Yes, 80% is the Metro GEA trigger (MET-GEA-UTIL-80). Every cablelink that crosses 80% has a row in uk_metro_forecast_gea_cablelink_upgrade at its first breach week, so the 41 links above 100% are all covered by proposed…”
+
+### METRO-FACT-0018 · Four repeated btswitch_codes are genuine parallel cablelinks
+
+BTSWCLB82, BTSWWDW69, BTSWFIF32 and BTSWLHH51 are genuine, not duplicates. Each feeds two parallel GEA cablelinks, so the switch code appears twice. ^METRO-FACT-0018
+
+- **Status:** approved · **Confidence:** 0.95 · explicit
+- **Verified by:** @itl609 (PR #3)
+- **Sources:**
+    - reviewer: Answer to Q-METRO-0014 (`@itl609 (PR #3)`) — “Genuine, not duplicates. BTSWCLB82, BTSWWDW69, BTSWFIF32 and BTSWLHH51 each feed two parallel GEA cablelinks, so the switch code appears twice. (sample)”
+
 ### METRO-REL-0001 · Metro topology: 8 PoP-rooted graphs covering 60 exchanges
 
 The Metro topology vertex table describes 8 metro graphs, numbered 1 to 8. Each graph is rooted at one PoP (ta0.*) that lists its downstream ma2.* exchanges. The other 60 vertices are exchanges, and each exchange belongs to exactly one graph. ^METRO-REL-0001
@@ -273,6 +311,24 @@ For a breaching cablelink with capacity of 20,000 Mbps or more, the proposed act
 - **Tags:** #upgrade-action #gea
 - **Sources:**
     - GitHub (company repos): upgrade_rules.py (`sample_pack/07_repos/usdp/usdp/domains/metro/upgrade_rules.py`) — “action = "ADD_GEA_CABLELINK" if r["capacity_mbps"] >= 20000 else "UPGRADE_10G_TO_20G"”
+
+### METRO-RULE-0007 · Migration contribution_to_util units and treatment in forecast
+
+contribution_to_util is a fraction of the target cablelink capacity (0.0005 = 0.05%). Completed migrations are already in the actuals and forecast. Pending migrations (status not completed) are added to the target cablelink before the 80% rule is evaluated. ^METRO-RULE-0007
+
+- **Status:** approved · **Confidence:** 0.95 · explicit
+- **Verified by:** @itl609 (PR #3)
+- **Sources:**
+    - reviewer: Answer to Q-METRO-0010 (`@itl609 (PR #3)`) — “Yes, contribution_to_util is a fraction of the target cablelink capacity (0.0005 = 0.05%). Completed migrations are already in the actuals and forecast. Pending migrations (status not completed) are added to the target …”
+
+### METRO-RULE-0008 · Criterion for ADD_GEA_CABLELINK vs UPGRADE_10G_TO_20G
+
+Current capacity decides the proposed action. A 10G cablelink gets UPGRADE_10G_TO_20G. A cablelink already at 20G or more gets ADD_GEA_CABLELINK. ^METRO-RULE-0008
+
+- **Status:** approved · **Confidence:** 0.95 · explicit
+- **Verified by:** @itl609 (PR #3)
+- **Sources:**
+    - reviewer: Answer to Q-METRO-0012 (`@itl609 (PR #3)`) — “Current capacity decides it. A 10G cablelink gets UPGRADE_10G_TO_20G. A cablelink already at 20G or more gets ADD_GEA_CABLELINK.”
 
 ## Work practices and procedures
 
@@ -432,26 +488,6 @@ All rows have status 'proposed' and come from _run_id 412. The table is a snapsh
 - **Sources:**
     - Sauron: uk_metro_forecast_gea_cablelink_upgrade.csv (`sample_pack/02_sauron/uk_metro_forecast_gea_cablelink_upgrade.csv`) — “status: proposed (71); _run_id: 412 only”
 
-### METRO-DEF-0010 · Definition of the cablelink utilisation weekly view
-
-The view gives weekly forecast traffic per cablelink and capacity_mbps (10, 20 or 40 Gbps), plus utilisation, which is traffic divided by capacity. Utilisation is not capped at 1, so values above 1 indicate forecast demand exceeding capacity. The table covers 318 links over 156 weeks. ^METRO-DEF-0010
-
-- **Status:** proposed · **Confidence:** 0.70 · implicit
-- **Keys:** `uk_metro_forecast_gea_cablelink_utilisation_weekly_v`
-- **Tags:** #definition #team:NPA
-- **Sources:**
-    - Sauron: uk_metro_forecast_gea_cablelink_utilisation_weekly_v.csv (`sample_pack/02_sauron/uk_metro_forecast_gea_cablelink_utilisation_weekly_v.csv`) — “utilisation range 0.0242..2.3738; capacity_mbps 3 distinct 10000..40000; sample 5582.82/40000=0.1396”
-
-### METRO-DEF-0011 · BT switch to exchange to ma2 switch mapping
-
-The table maps each GEA BT switch code (BTSW...) to its exchange_code and the Sky metro aggregation switch (ma2.<exchange>) serving that exchange. It covers 60 exchanges with about 5 to 7 BT switches each. Use it to roll GEA BT-switch-level data up to exchange and ma2 level. ^METRO-DEF-0011
-
-- **Status:** proposed · **Confidence:** 0.80 · implicit
-- **Keys:** `uk_metro_gea_btswitch_inventory_metadata`, `ma2.clber`, `CLBER`, `ma2.alalt`, `ma2.ykyor`
-- **Tags:** #reference #gea #mapping
-- **Sources:**
-    - Sauron: uk_metro_gea_btswitch_inventory_metadata.csv (`sample_pack/02_sauron/uk_metro_gea_btswitch_inventory_metadata.csv`) — “318 rows, 60 distinct exchange_code, 60 distinct sky_switch_name (ma2.alalt .. ma2.ykyor); sample: BTSWCLB88,CLBER,ma2.clber”
-
 ### METRO-DEF-0012 · Metro domain scope and MA dual-homing to TA
 
 Metro covers Openreach GEA access cablelinks (BT switch to Sky MA switch), MA switches in exchanges, and MA-to-TA backhaul into the parent PoP. Each MA dual-homes to ta0 and ta1 at its PoP. ^METRO-DEF-0012
@@ -461,6 +497,24 @@ Metro covers Openreach GEA access cablelinks (BT switch to Sky MA switch), MA sw
 - **Tags:** #scope #topology
 - **Sources:**
     - [Confluence: BB-DOC-MET Metro Domain Overview](https://sky-group.atlassian.net.example-test/wiki/spaces/GNDSAS/pages/163000000/BB-DOC-MET+Metro+Domain+Overview) — “The Metro domain covers Openreach GEA access (cablelinks between BT switches and Sky MA switches), MA switches in exchanges, and MA-to-TA backhaul into the parent PoP. Each MA (e.g. ma2.clber) dual-homes to ta0 and ta1 …”
+
+### METRO-DEF-0013 · Exchange class meanings and planning actions
+
+The class column in group_sem_exch_classification sets the class. hot = high-growth exchange, planned first. cold = low growth, normal planning. greylisted = under watch; upgrades are still proposed but must be reviewed at the Planning Forum before ordering. blacklisted = no new equipment because of a space or power constraint (blacklist_reason); these exchanges are excluded from automatic upgrades and need a site solution first. ^METRO-DEF-0013
+
+- **Status:** approved · **Confidence:** 0.95 · explicit
+- **Verified by:** @itl609 (PR #3)
+- **Sources:**
+    - reviewer: Answer to Q-METRO-0009 (`@itl609 (PR #3)`) — “The class column in group_sem_exch_classification sets it. hot = high-growth exchange, planned first. cold = low growth, normal planning. greylisted = under watch; upgrades are still proposed but must be reviewed at the…”
+
+### METRO-DEF-0014 · Weekly fibre traffic actuals: Mbps, weekly busy-hour peak
+
+The traffic column in uk_metro_snmp_fibre_traffic_weekly_actuals is in Mbps and is the weekly busy-hour peak, i.e. the highest hourly average in the week. ^METRO-DEF-0014
+
+- **Status:** approved · **Confidence:** 0.95 · explicit
+- **Verified by:** @itl609 (PR #3)
+- **Sources:**
+    - reviewer: Answer to Q-METRO-0015 (`@itl609 (PR #3)`) — “Mbps, weekly busy-hour peak: the highest hourly average in the week. (sample)”
 
 ## Incidents and lessons
 
@@ -482,9 +536,10 @@ Metro device ma2.gfgui is active but has no site assigned in DCIM. Any site-base
 
 The greylisted exchanges are BDBRA (Bradford), HMHAM (Hamilton), CWCRE (Crewe) and GLGLO (Gloucester). They have no stated reason, and the table does not define the rules for greylisting. Treat greylisting as an intermediate caution, but this is an inference. ^METRO-ISS-0002
 
-- **Status:** proposed · **Confidence:** 0.40 · implicit
+- **Status:** approved · **Confidence:** 0.40 · implicit
 - **Keys:** `BDBRA`, `HMHAM`, `CWCRE`, `GLGLO`
 - **Tags:** #greylist
+- **Verified by:** @itl609 (PR #3) via Q-METRO-0005
 - **Sources:**
     - Sauron: group_sem_exch_classification.csv (`sample_pack/02_sauron/group_sem_exch_classification.csv`) — “greylisted (4); BDBRA, HMHAM, CWCRE, GLGLO have blank blacklist_reason”
 
@@ -564,21 +619,49 @@ Only two of 140 Metro links have breached 80% peak utilisation: both are ma2.clb
 
 ## Open questions for reviewers
 
-- **Q-METRO-0001**: Is this new or a duplicate of METRO-FACT-0005? 41 cablelinks forecast to exceed 100% utilisation (about [[METRO#^METRO-FACT-0012|METRO-FACT-0012]])
-- **Q-METRO-0002**: Is this new or a duplicate of METRO-DEF-0003? Definition of the cablelink utilisation weekly view (about [[METRO#^METRO-DEF-0010|METRO-DEF-0010]])
-- **Q-METRO-0003**: Is this new or a duplicate of METRO-REL-0001? BT switch to exchange to ma2 switch mapping (about [[METRO#^METRO-DEF-0011|METRO-DEF-0011]])
-- **Q-METRO-0005**: Please confirm METRO-ISS-0002: The greylisted exchanges are BDBRA (Bradford), HMHAM (Hamilton), CWCRE (Crewe) and GLGLO (Gloucester). They have no stated reason, and the table does not define the rules for greylisting. Treat greylisting as an intermediate caution, but this is an inference. (about [[METRO#^METRO-ISS-0002|METRO-ISS-0002]])
-- **Q-METRO-0006**: Please confirm METRO-ISS-0005: The traffic column has no unit stated. Values range from about 712 to 9498, with a mean of about 2740. They are probably Mbps weekly peak or average, but this is unconfirmed. The catalogue describes the table only as a synthetic copy of the Sauron table. (about [[METRO#^METRO-ISS-0005|METRO-ISS-0005]])
-- **Q-METRO-0007**: Please confirm METRO-ISS-0006: The log shows the base scenario was explicitly written to the named table. For the high scenario, it only says it was written, with no target table. The destination of the high scenario is not confirmed by this log. (about [[METRO#^METRO-ISS-0006|METRO-ISS-0006]])
-- **Q-METRO-0008**: Is graph_ids always a single value per vertex, or can an exchange be dual-homed to two PoPs in other versions of this table? (about [[METRO#^METRO-REL-0001|METRO-REL-0001]], [[METRO#^METRO-DEF-0001|METRO-DEF-0001]], [[METRO#^METRO-FACT-0010|METRO-FACT-0010]], [[METRO#^METRO-PRAC-0002|METRO-PRAC-0002]])
-- **Q-METRO-0009**: What criteria define hot, cold and greylisted, and what planning actions does each class trigger (for example, whether blacklisted exchanges are excluded from upgrades)? (about [[METRO#^METRO-DEF-0002|METRO-DEF-0002]], [[METRO#^METRO-FACT-0001|METRO-FACT-0001]], [[METRO#^METRO-ISS-0002|METRO-ISS-0002]], [[METRO#^METRO-ISS-0003|METRO-ISS-0003]], [[METRO#^METRO-PRAC-0003|METRO-PRAC-0003]])
-- **Q-METRO-0010**: Is contribution_to_util a fraction of cablelink capacity (0.0005 = 0.05%), and does the forecast model already include completed migrations, or should they be added to it? (about [[METRO#^METRO-FACT-0002|METRO-FACT-0002]], [[METRO#^METRO-FACT-0003|METRO-FACT-0003]], [[METRO#^METRO-DEF-0006|METRO-DEF-0006]])
-- **Q-METRO-0011**: Is run 412 the currently approved run for Metro planning, and what is its status in group_run_id_mapping? (about [[METRO#^METRO-DEF-0003|METRO-DEF-0003]], [[METRO#^METRO-DEF-0009|METRO-DEF-0009]], [[METRO#^METRO-FACT-0004|METRO-FACT-0004]], [[METRO#^METRO-FACT-0005|METRO-FACT-0005]], [[METRO#^METRO-FACT-0006|METRO-FACT-0006]], [[METRO#^METRO-FACT-0011|METRO-FACT-0011]], [[METRO#^METRO-PRAC-0004|METRO-PRAC-0004]], [[METRO#^METRO-REL-0002|METRO-REL-0002]], [[METRO#^METRO-RULE-0002|METRO-RULE-0002]])
-- **Q-METRO-0012**: Which criterion chooses ADD_GEA_CABLELINK over UPGRADE_10G_TO_20G (for example, whether 20G is already in place)? (about [[METRO#^METRO-FACT-0005|METRO-FACT-0005]], [[METRO#^METRO-FACT-0006|METRO-FACT-0006]], [[METRO#^METRO-FACT-0011|METRO-FACT-0011]], [[METRO#^METRO-PRAC-0004|METRO-PRAC-0004]], [[METRO#^METRO-DEF-0009|METRO-DEF-0009]])
-- **Q-METRO-0013**: Is the 80% threshold the Metro cablelink upgrade trigger, and are the 41 links forecast above 100% already covered by planned upgrades in the upgrade table? (about [[METRO#^METRO-FACT-0005|METRO-FACT-0005]], [[METRO#^METRO-FACT-0012|METRO-FACT-0012]], [[METRO#^METRO-DEF-0010|METRO-DEF-0010]], [[SHARED#^SHARED-PRAC-0008|SHARED-PRAC-0008]])
-- **Q-METRO-0014**: Are the four duplicated btswitch_code rows genuine duplicates to be removed, or distinct physical switches with a reused code? (about [[METRO#^METRO-ISS-0004|METRO-ISS-0004]], [[METRO#^METRO-DEF-0011|METRO-DEF-0011]], [[METRO#^METRO-FACT-0013|METRO-FACT-0013]])
-- **Q-METRO-0015**: What are the unit (Mbps?) and the weekly aggregation (peak, mean or 95th percentile) of the traffic column in uk_metro_snmp_fibre_traffic_weekly_actuals? (about [[METRO#^METRO-DEF-0004|METRO-DEF-0004]], [[METRO#^METRO-ISS-0005|METRO-ISS-0005]], [[METRO#^METRO-RULE-0003|METRO-RULE-0003]])
+_None._
+
+## Answered questions
+
+- **Q-METRO-0001**: Is this new or a duplicate of METRO-FACT-0005? 41 cablelinks forecast to exceed 100% utilisation
+    - **Answer** (@itl609 (PR #3)): New, not a duplicate. METRO-FACT-0012 (41 cablelinks forecast above 100%) is a separate fact from METRO-FACT-0005. Keep both.
+- **Q-METRO-0002**: Is this new or a duplicate of METRO-DEF-0003? Definition of the cablelink utilisation weekly view
+    - **Answer** (@itl609 (PR #3)): Duplicate. Keep METRO-DEF-0003.
+- **Q-METRO-0003**: Is this new or a duplicate of METRO-REL-0001? BT switch to exchange to ma2 switch mapping
+    - **Answer** (@itl609 (PR #3)): Duplicate. The BT switch to exchange to MA switch mapping is already METRO-REL-0001.
+- **Q-METRO-0004**: METRO-RULE-0005 and METRO-RULE-0001 disagree. Which one is correct?
+    - **Answer** (@itl609 (PR #3)): The 80% threshold is correct. thresholds.yaml (v2.3, metro.gea_cablelink_util 0.80) and Planning Forum decision PF-2026-031 (2026-09-10) raised it from 70% to 80%. The Confluence page "Planning Rules - GEA Cablelink Upgrades" (v12, 2026-03-04, rule MET-GEA-UTIL-70) is stale; the entry saying 70% is superseded.
+- **Q-METRO-0005**: Please confirm METRO-ISS-0002: The greylisted exchanges are BDBRA (Bradford), HMHAM (Hamilton), CWCRE (Crewe) and GLGLO (Gloucester). They have no stated reason, and the table does not define the rules for greylisting. Treat greylisting as an intermediate caution, but this is an inference.
+    - **Answer** (@itl609 (PR #3)): Confirmed. BDBRA, HMHAM, CWCRE and GLGLO are greylisted. See Q-METRO-0009 for what greylisted means.
+- **Q-METRO-0006**: Please confirm METRO-ISS-0005: The traffic column has no unit stated. Values range from about 712 to 9498, with a mean of about 2740. They are probably Mbps weekly peak or average, but this is unconfirmed. The catalogue describes the table only as a synthetic copy of the Sauron table.
+    - **Answer** (@itl609 (PR #3)): Confirmed. The traffic column is in Mbps, weekly busy-hour peak (see Q-METRO-0015).
+- **Q-METRO-0007**: Please confirm METRO-ISS-0006: The log shows the base scenario was explicitly written to the named table. For the high scenario, it only says it was written, with no target table. The destination of the high scenario is not confirmed by this log.
+    - **Answer** (@itl609 (PR #3)): The high scenario is written to the same table as the base scenario and is told apart by _run_id = 413. (sample)
+- **Q-METRO-0008**: Is graph_ids always a single value per vertex, or can an exchange be dual-homed to two PoPs in other versions of this table?
+    - **Answer** (@itl609 (PR #3)): graph_ids is always one PoP per vertex. Dual-homing happens inside that PoP: each MA (e.g. ma2.clber) connects to both ta0 and ta1 at its parent PoP, never to two different PoPs. → [[METRO#^METRO-FACT-0015|METRO-FACT-0015]]
+- **Q-METRO-0009**: What criteria define hot, cold and greylisted, and what planning actions does each class trigger (for example, whether blacklisted exchanges are excluded from upgrades)?
+    - **Answer** (@itl609 (PR #3)): The class column in group_sem_exch_classification sets it. hot = high-growth exchange, planned first. cold = low growth, normal planning. greylisted = under watch; upgrades are still proposed but must be reviewed at the Planning Forum before ordering. (sample) blacklisted = no new equipment because of a space or power constraint (blacklist_reason); these exchanges are excluded from automatic upgrades and need a site solution first. → [[METRO#^METRO-DEF-0013|METRO-DEF-0013]]
+- **Q-METRO-0010**: Is contribution_to_util a fraction of cablelink capacity (0.0005 = 0.05%), and does the forecast model already include completed migrations, or should they be added to it?
+    - **Answer** (@itl609 (PR #3)): Yes, contribution_to_util is a fraction of the target cablelink capacity (0.0005 = 0.05%). Completed migrations are already in the actuals and forecast. Pending migrations (status not completed) are added to the target cablelink before the 80% rule is evaluated. → [[METRO#^METRO-RULE-0007|METRO-RULE-0007]]
+- **Q-METRO-0011**: Is run 412 the currently approved run for Metro planning, and what is its status in group_run_id_mapping?
+    - **Answer** (@itl609 (PR #3)): Yes. Run 412 (BP27_BASE_v3, created 2026-11-30) is the approved base run in group_run_id_mapping. Runs 401, 409 and 410 are superseded. → [[METRO#^METRO-FACT-0016|METRO-FACT-0016]]
+- **Q-METRO-0012**: Which criterion chooses ADD_GEA_CABLELINK over UPGRADE_10G_TO_20G (for example, whether 20G is already in place)?
+    - **Answer** (@itl609 (PR #3)): Current capacity decides it. A 10G cablelink gets UPGRADE_10G_TO_20G. A cablelink already at 20G or more gets ADD_GEA_CABLELINK. → [[METRO#^METRO-RULE-0008|METRO-RULE-0008]]
+- **Q-METRO-0013**: Is the 80% threshold the Metro cablelink upgrade trigger, and are the 41 links forecast above 100% already covered by planned upgrades in the upgrade table?
+    - **Answer** (@itl609 (PR #3)): Yes, 80% is the Metro GEA trigger (MET-GEA-UTIL-80). Every cablelink that crosses 80% has a row in uk_metro_forecast_gea_cablelink_upgrade at its first breach week, so the 41 links above 100% are all covered by proposed upgrades. → [[METRO#^METRO-FACT-0017|METRO-FACT-0017]]
+- **Q-METRO-0014**: Are the four duplicated btswitch_code rows genuine duplicates to be removed, or distinct physical switches with a reused code?
+    - **Answer** (@itl609 (PR #3)): Genuine, not duplicates. BTSWCLB82, BTSWWDW69, BTSWFIF32 and BTSWLHH51 each feed two parallel GEA cablelinks, so the switch code appears twice. (sample) → [[METRO#^METRO-FACT-0018|METRO-FACT-0018]]
+- **Q-METRO-0015**: What are the unit (Mbps?) and the weekly aggregation (peak, mean or 95th percentile) of the traffic column in uk_metro_snmp_fibre_traffic_weekly_actuals?
+    - **Answer** (@itl609 (PR #3)): Mbps, weekly busy-hour peak: the highest hourly average in the week. (sample) → [[METRO#^METRO-DEF-0014|METRO-DEF-0014]]
+
+## Rejected by reviewers
+
+Kept so the agents do not propose them again.
+
+- ~~METRO-DEF-0010 · Definition of the cablelink utilisation weekly view~~ (rejected by @itl609 (PR #3))
+- ~~METRO-DEF-0011 · BT switch to exchange to ma2 switch mapping~~ (rejected by @itl609 (PR #3))
 
 ## Change log
 
+- `run-20261218-1610`: added 8, updated 3
 - `run-20261218-1236`: added 51

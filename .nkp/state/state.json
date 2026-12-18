@@ -238,7 +238,20 @@
    "SHARED-FACT-0013",
    "SHARED-DEC-0001",
    "SHARED-DEF-0010",
-   "SC-ISS-0006"
+   "SC-ISS-0006",
+   "METRO-FACT-0015",
+   "METRO-DEF-0013",
+   "METRO-RULE-0007",
+   "METRO-FACT-0016",
+   "METRO-RULE-0008",
+   "METRO-FACT-0017",
+   "METRO-FACT-0018",
+   "METRO-DEF-0014",
+   "PNT-RULE-0005",
+   "PNT-DEF-0004",
+   "PNT-RULE-0006",
+   "POP-RULE-0007",
+   "SC-RULE-0011"
   ]
  },
  "branch_runs": {
@@ -248,7 +261,8 @@
   "nkp/update-20261218-1236": [
    "run-20261218-1236",
    "run-20261218-1504",
-   "run-20261218-1527"
+   "run-20261218-1527",
+   "run-20261218-1610"
   ]
  },
  "merged_processed": [

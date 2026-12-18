@@ -6,11 +6,11 @@ domain: SHARED
 tags:
 - domain/SHARED
 status: draft
-entry_count: 65
-open_questions: 12
+entry_count: 63
+open_questions: 0
 generated:
   by: nkp/0.1
-  at: '2026-12-18T12:42:33Z'
+  at: '2026-12-18T16:10:20Z'
 sources:
 - resource: kb/SHARED.jsonl
   title: Machine-readable entries
@@ -19,17 +19,9 @@ sources:
 # SHARED · Shared (applies to all domains)
 
 > [!summary]
-> The SHARED domain covers cross-domain planning rules, definitions and data-quality issues for the NDSS planning pipeline. Planners should use forecast run 412 (BP27_BASE_v3) as the approved baseline and run 413 (BP27_HIGH_v3) as the sensitivity case, while runs 401, 409 and 410 are superseded; plans built on run 409 overstate 2028 demand by about 2% and should be rebased. Capacity planning follows a 36-month horizon, and upgrades are required in service 3 months before the breach month, with thresholds and lead times declared in usdp/config/thresholds.yaml and varying by domain and object type. The weekly usdp_uk_weekly DAG on Composer 2 runs the PlanNet extract and Uchronia forecast ahead of all domain planning, and CI must pass before DAGs are synced. Current risks include a duplicate reversed LAG row (262 distinct links, not 263), NEs with null site dropping out of the topology graph, a Sauron client that does not paginate, and unreliable alert and incident data (future dates, mismatched domain labels, inconsistent severity, missing linkage). Entries disagree in places: thresholds differ between the dashboard's uniform 70/85%, Night's Watch defaults of 85/90%, and the per-domain rules, and BA-011 is proposed but not applied in v3; all entries are still at proposed status.
+> The SHARED domain covers definitions, rules and data-quality issues that apply across all NDSS planning domains. The main rules are to use approved run 412 (BP27_BASE_v3) as the baseline and run 413 (BP27_HIGH_v3) as the sensitivity case, with runs 401, 409 and 410 superseded. The policy also sets a 36-month planning horizon, a required-in-service date 3 months before the breach month, and thresholds.yaml as the source of truth for thresholds and lead times. The usdp_uk_weekly DAG runs Mondays at 02:00 UTC on Composer 2, and every domain's planning depends on its PlanNet extract and Uchronia forecast steps. Current risks are plans still built on run 409 that overstate 2028 demand by about 2% after Finance v3, and PlanNet data problems such as the duplicate reversed LAG row (262 distinct links versus 263 rows), NEs with a null site dropped from the topology graph, and a Sauron client that does not paginate. Contradictions and inconsistencies under review include dashboard and alert thresholds that differ from the domain-specific rules, alert severity and domain labels that do not match values or device roles, and future-dated alert and incident records. The Spark incident export also lacks resolution and change linkage for almost all rows; all entries are still at proposed status.
 
 ## Key facts and relationships
-
-### SHARED-FACT-0001 · 
-
- ^SHARED-FACT-0001
-
-- **Status:** proposed · **Confidence:** 0.00 · implicit
-- **Sources:**
-    - PlanNet: dcim_interfaces.json (`sample_pack/01_plannet/dcim_interfaces.json`)
 
 ### SHARED-FACT-0002 · Standard hardware platform per network role
 
@@ -614,8 +606,9 @@ Some incidents have opened_at dates after the export date of 2026-12-18, for exa
 
 The top templates include about 1050 BGP neighbor Up and 1029 interface line-protocol Up events over five days, with no matching Down events among them. This pattern suggests synthetic or incomplete logging, or very high flap and recovery rates. It should not be read as evidence of instability without checking the Down messages. ^SHARED-ISS-0008
 
-- **Status:** proposed · **Confidence:** 0.35 · implicit
+- **Status:** approved · **Confidence:** 0.35 · implicit
 - **Tags:** #syslog #data-quality #team:NPA
+- **Verified by:** @itl609 (PR #3)
 - **Sources:**
     - Logs: network_syslog_20261120_20261124.log (`sample_pack/04_logs/syslog/network_syslog_20261120_20261124.log`) — “1050 %ROUTING-BGP-#-ADJCHANGE : neighbor # Up; 1029 Line protocol ... changed state to Up”
 
@@ -668,16 +661,6 @@ Finance v3 lowered the 2028 closing subscriber base by about 2% compared with v2
 - **Sources:**
     - [Confluence: BB-DOC-FC uChronia Demand Forecast Methodology](https://sky-group.atlassian.net.example-test/wiki/spaces/GNDSAS/pages/163095028/BB-DOC-FC+uChronia+Demand+Forecast+Methodology) — “WARNING: Finance v3 reduced the 2028 closing base about 2% vs v2. Plans built on run 409 overstate 2028 demand.”
 
-### SHARED-ISS-0014 · DAG tasks are placeholder no-ops in this file
-
-Every task in this DAG file has a no-op callable, so the file only describes the orchestration structure. The real logic lives elsewhere, and this file cannot be used to verify what each step does. ^SHARED-ISS-0014
-
-- **Status:** proposed · **Confidence:** 0.50 · implicit
-- **Keys:** `usdp_uk_weekly`
-- **Tags:** #data-quality #pipeline
-- **Sources:**
-    - GitHub (company repos): usdp_uk_weekly.py (`sample_pack/07_repos/usdp/dags/usdp_uk_weekly.py`) — “PythonOperator(task_id=t, python_callable=lambda **_: None)”
-
 ### SHARED-ISS-0015 · Sauron client does not paginate; large tables may be truncated
 
 The client returns only the first page of 'results' and does not follow pagination links. It also has no retries. Large Sauron tables may be silently truncated if the API paginates. ^SHARED-ISS-0015
@@ -694,19 +677,55 @@ _None._
 
 ## Open questions for reviewers
 
-- **Q-SHARED-0002**: Is this new or a duplicate of PNT-REL-0001? Spark incident export lacks resolution and change linkage for almost all rows (about [[SHARED#^SHARED-ISS-0012|SHARED-ISS-0012]])
-- **Q-SHARED-0003**: Is this new or a duplicate of SHARED-PRAC-0003? DAG tasks are placeholder no-ops in this file (about [[SHARED#^SHARED-ISS-0014|SHARED-ISS-0014]])
-- **Q-SHARED-0004**: Is this new or a duplicate of SHARED-REL-0004? Sauron client does not paginate; large tables may be truncated (about [[SHARED#^SHARED-ISS-0015|SHARED-ISS-0015]])
-- **Q-SHARED-0005**: Please confirm SHARED-FACT-0001: (about [[SHARED#^SHARED-FACT-0001|SHARED-FACT-0001]])
-- **Q-SHARED-0006**: Please confirm SHARED-ISS-0008: The top templates include about 1050 BGP neighbor Up and 1029 interface line-protocol Up events over five days, with no matching Down events among them. This pattern suggests synthetic or incomplete logging, or very high flap and recovery rates. It should not be read as evidence of instability without checking the Down messages. (about [[SHARED#^SHARED-ISS-0008|SHARED-ISS-0008]])
-- **Q-SHARED-0007**: Is the reversed duplicate row 300264 (ma3.mrmer to ta1.bllon) a deliberate bidirectional record or a load error that should be removed? (about [[SHARED#^SHARED-DEF-0001|SHARED-DEF-0001]], [[SHARED#^SHARED-REL-0001|SHARED-REL-0001]], [[SHARED#^SHARED-ISS-0001|SHARED-ISS-0001]], [[METRO#^METRO-FACT-0009|METRO-FACT-0009]], [[SC#^SC-FACT-0006|SC-FACT-0006]])
-- **Q-SHARED-0008**: What do atg and dtg mean in DCIM, and why is sc2.thlon on atg 57 while every other device is on atg 2? (about [[SHARED#^SHARED-DEF-0002|SHARED-DEF-0002]], [[SHARED#^SHARED-FACT-0002|SHARED-FACT-0002]], [[SHARED#^SHARED-ISS-0002|SHARED-ISS-0002]], [[METRO#^METRO-ISS-0001|METRO-ISS-0001]], [[SC#^SC-FACT-0001|SC-FACT-0001]])
-- **Q-SHARED-0009**: Should ma2.gfgui have a site assigned, and which one? (about [[SHARED#^SHARED-DEF-0002|SHARED-DEF-0002]], [[SHARED#^SHARED-FACT-0002|SHARED-FACT-0002]], [[SHARED#^SHARED-ISS-0002|SHARED-ISS-0002]], [[METRO#^METRO-ISS-0001|METRO-ISS-0001]], [[SC#^SC-FACT-0001|SC-FACT-0001]])
-- **Q-SHARED-0010**: Are the IT and ROI regions in scope for NDSS capacity planning, or is planning restricted to UK region id 1? (about [[SHARED#^SHARED-DEF-0003|SHARED-DEF-0003]], [[SHARED#^SHARED-FACT-0010|SHARED-FACT-0010]])
-- **Q-SHARED-0011**: Is the high scenario (run 413) used for any planning outputs? Downstream tables only appear to exist for run 412. (about [[SHARED#^SHARED-FACT-0003|SHARED-FACT-0003]], [[SHARED#^SHARED-FACT-0004|SHARED-FACT-0004]], [[SHARED#^SHARED-REL-0005|SHARED-REL-0005]])
-- **Q-SHARED-0012**: Are the four BT switches with two cablelinks each (e.g. BTSWCLB82 on GEA-CL-CLBER-005 and -007) genuine parallel links, or duplicated switch assignments? (about [[SHARED#^SHARED-FACT-0003|SHARED-FACT-0003]], [[METRO#^METRO-ISS-0004|METRO-ISS-0004]], [[METRO#^METRO-DEF-0007|METRO-DEF-0007]])
-- **Q-SHARED-0013**: Is _run_id=412 still the current forecast run for the CLBER panel, or should the dashboard select the latest run? (about [[SHARED#^SHARED-PRAC-0001|SHARED-PRAC-0001]], [[PNT#^PNT-FACT-0002|PNT-FACT-0002]], [[POP#^POP-DEF-0002|POP-DEF-0002]], [[METRO#^METRO-ISS-0008|METRO-ISS-0008]])
+_None._
+
+## Answered questions
+
+- **Q-SHARED-0001**: Is this new or a duplicate of SHARED-FACT-0003? Run 412 is approved base scenario; use group_run_id_mapping
+    - **Answer** (@itl609 (PR #3)): New. SHARED-PRAC-0008 is a practice (always pick the run from group_run_id_mapping), while SHARED-FACT-0003 is the fact that run 412 is approved. Keep both.
+- **Q-SHARED-0002**: Is this new or a duplicate of PNT-REL-0001? Spark incident export lacks resolution and change linkage for almost all rows
+    - **Answer** (@itl609 (PR #3)): New, not a duplicate of PNT-REL-0001. It is a data-quality issue with the Spark incident export, so it belongs in SHARED.
+- **Q-SHARED-0003**: Is this new or a duplicate of SHARED-PRAC-0003? DAG tasks are placeholder no-ops in this file
+    - **Answer** (@itl609 (PR #3)): Duplicate of SHARED-PRAC-0003.
+- **Q-SHARED-0004**: Is this new or a duplicate of SHARED-REL-0004? Sauron client does not paginate; large tables may be truncated
+    - **Answer** (@itl609 (PR #3)): New and correct. The Sauron client does not paginate, so large tables can be truncated. Keep it.
+- **Q-SHARED-0005**: Please confirm SHARED-FACT-0001:
+    - **Answer** (@itl609 (PR #3)): SHARED-FACT-0001 has an empty statement, so it can't be confirmed.
+- **Q-SHARED-0006**: Please confirm SHARED-ISS-0008: The top templates include about 1050 BGP neighbor Up and 1029 interface line-protocol Up events over five days, with no matching Down events among them. This pattern suggests synthetic or incomplete logging, or very high flap and recovery rates. It should not be read as evidence of instability without checking the Down messages.
+    - **Answer** (@itl609 (PR #3)): Confirmed. It is an artefact of the synthetic or partial syslog export, not instability. The Down messages are not in the top templates.
+- **Q-SHARED-0007**: Is the reversed duplicate row 300264 (ma3.mrmer to ta1.bllon) a deliberate bidirectional record or a load error that should be removed?
+    - **Answer** (@itl609 (PR #3)): Load error. Interface-link 300264 duplicates 300007 with the endpoints swapped (NDSS-303). Remove it, and dedupe interface-links on sorted endpoints.
+- **Q-SHARED-0008**: What do atg and dtg mean in DCIM, and why is sc2.thlon on atg 57 while every other device is on atg 2?
+    - **Answer** (@itl609 (PR #3)): atg is the transition group that brings a device into service, and dtg is the one that decommissions it. TG id 2 is the "Default Start Transition" baseline, so every live device has atg 2. sc2.thlon is a planned device that arrives with TG id 57 (TG0457, SC Refresh THLON Wave 1, 2027-12-06).
+- **Q-SHARED-0009**: Should ma2.gfgui have a site assigned, and which one?
+    - **Answer** (@itl609 (PR #3)): Yes. ma2.gfgui (NE 20018) should be at site GFGUI (id 123), like ma3.gfgui. The null site is a PlanNet data-quality defect; raise it with the PlanNet team.
+- **Q-SHARED-0010**: Are the IT and ROI regions in scope for NDSS capacity planning, or is planning restricted to UK region id 1?
+    - **Answer** (@itl609 (PR #3)): NDSS capacity planning covers the UK only (region id 1). IT and ROI exist in PlanNet but are out of scope for now. (sample)
+- **Q-SHARED-0011**: Is the high scenario (run 413) used for any planning outputs? Downstream tables only appear to exist for run 412.
+    - **Answer** (@itl609 (PR #3)): Run 413 (BP27_HIGH_v3) is used only for sensitivity checks. Upgrade plans and downstream tables are built from the base run 412 only.
+- **Q-SHARED-0012**: Are the four BT switches with two cablelinks each (e.g. BTSWCLB82 on GEA-CL-CLBER-005 and -007) genuine parallel links, or duplicated switch assignments?
+    - **Answer** (@itl609 (PR #3)): Genuine parallel links, not duplicated assignments. Same answer as Q-METRO-0014.
+- **Q-SHARED-0013**: Is _run_id=412 still the current forecast run for the CLBER panel, or should the dashboard select the latest run?
+    - **Answer** (@itl609 (PR #3)): Run 412 is current today, but the CLBER panel should not hard-code it. Select the latest approved base run from group_run_id_mapping.
+
+## Rejected by reviewers
+
+Kept so the agents do not propose them again.
+
+- ~~SHARED-FACT-0001 · ~~ (rejected by @itl609 (PR #3))
+- ~~SHARED-ISS-0014 · DAG tasks are placeholder no-ops in this file~~ (rejected by @itl609 (PR #3))
+
+## Reviewer rulings
+
+Rules the agents follow in every run.
+
+- **R-0010**: Metro GEA cablelink upgrades trigger at 80% forecast utilisation (thresholds.yaml, PF-2026-031). Any source that still says 70% is stale. _(@itl609 (PR #3))_
+- **R-0025**: Peering and transit peer ports are upgraded at 70% peak utilisation by adding one 100G LAG member. _(@itl609 (PR #3))_
+- **R-0029**: SuperCore has two capacity rules: SC-LINK-70 (steady state 70%) and SC-SRLG-N1 (no link above 100% after any single SRLG failure). Never merge them. _(@itl609 (PR #3))_
+- **R-0033**: Always choose the forecast run from group_run_id_mapping: the latest run with status approved and scenario base. Never hard-code a run id. _(@itl609 (PR #3))_
+- **R-0034**: Planning scope is the UK (region id 1) unless a reviewer says otherwise. _(@itl609 (PR #3))_
 
 ## Change log
 
+- `run-20261218-1610`: updated 3
 - `run-20261218-1236`: added 65
